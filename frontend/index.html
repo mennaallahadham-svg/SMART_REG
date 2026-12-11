@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART REG - University Registration Simulator</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <header>
+        <h1>SMART REG</h1>
+        <p>University Registration Simulator</p>
+    </header>
+
+    <main>
+        <section class="welcome-section">
+            <h2>Welcome to SMART REG</h2>
+            <p>Interactive University Registration Simulation System</p>
+        </section>
+
+        <section class="stats-section">
+            <div class="simulation-card">
+                <h3>Total Students</h3>
+                <p id="totalStudents">0</p>
+            </div>
+
+            <div class="simulation-card">
+                <h3>Total Employees</h3>
+                <p id="totalEmployees">0</p>
+            </div>
+
+            <div class="simulation-card">
+                <h3>Completed Students</h3>
+                <p id="completedStudents">0</p>
+            </div>
+
+            <div class="simulation-card">
+                <h3>Average Waiting Time</h3>
+                <p id="averageWaiting">0.00</p>
+            </div>
+        </section>
+
+        <section class="settings-section">
+            <h2>Simulation Settings</h2>
+
+            <div class="simulation-card">
+                <h3>General Settings</h3>
+
+                <label for="studentCount">Number of Students</label>
+                <input type="number" id="studentCount" value="50" min="1">
+
+                <label for="arrivalInterval">Arrival Interval (Minutes)</label>
+                <input type="number" id="arrivalInterval" value="2" min="0.1" step="0.1">
+            </div>
+
+            <div class="simulation-card">
+                <h3>Reception Office</h3>
+                <label for="receptionEmployees">Number of Employees</label>
+                <input type="number" id="receptionEmployees" value="3" min="1">
+
+                <label for="receptionServiceTime">Service Time (Minutes)</label>
+                <input type="number" id="receptionServiceTime" value="2" min="0.1" step="0.1">
+            </div>
+
+            <div class="simulation-card">
+                <h3>Registration Office</h3>
+                <label for="registrationEmployees">Number of Employees</label>
+                <input type="number" id="registrationEmployees" value="4" min="1">
+
+                <label for="registrationServiceTime">Service Time (Minutes)</label>
+                <input type="number" id="registrationServiceTime" value="6" min="0.1" step="0.1">
+            </div>
+
+            <div class="simulation-card">
+                <h3>Payment Office</h3>
+                <label for="paymentEmployees">Number of Employees</label>
+                <input type="number" id="paymentEmployees" value="2" min="1">
+
+                <label for="paymentServiceTime">Service Time (Minutes)</label>
+                <input type="number" id="paymentServiceTime" value="3" min="0.1" step="0.1">
+            </div>
+
+            <div class="simulation-card">
+                <h3>Confirmation Office</h3>
+                <label for="confirmationEmployees">Number of Employees</label>
+                <input type="number" id="confirmationEmployees" value="1" min="1">
+
+                <label for="confirmationServiceTime">Service Time (Minutes)</label>
+                <input type="number" id="confirmationServiceTime" value="1" min="0.1" step="0.1">
+            </div>
+
+            <div class="simulation-card">
+                <h3>Simulation Events</h3>
+
+                <label>
+                    <input type="checkbox" id="enableEvents" checked>
+                    Enable Simulation Events
+                </label>
+
+                <label for="rushStudents">Additional Rush Students</label>
+                <input type="number" id="rushStudents" value="5" min="0">
+            </div>
+        </section>
+
+        <section class="controls-section">
+            <h2>Simulation Controls</h2>
+
+            <div class="simulation-card">
+                <h3>Simulation Status</h3>
+                <p id="simulationStatus">Ready</p>
+
+                <button id="startButton">Start</button>
+                <button id="pauseButton" disabled>Pause</button>
+                <button id="resetButton">Reset</button>
+            </div>
+        </section>
+
+        <section class="stations-section">
+            <h2>University Stations</h2>
+
+            <div class="simulation-card">
+                <h3>Reception Office</h3>
+                <p>Employees: <span id="receptionDisplay">3</span></p>
+            </div>
+
+            <div class="simulation-card">
+                <h3>Registration Office</h3>
+                <p>Employees: <span id="registrationDisplay">4</span></p>
+            </div>
+
+            <div class="simulation-card">
+                <h3>Payment Office</h3>
+                <p>Employees: <span id="paymentDisplay">2</span></p>
+            </div>
+
+            <div class="simulation-card">
+                <h3>Confirmation Office</h3>
+                <p>Employees: <span id="confirmationDisplay">1</span></p>
+            </div>
+        </section>
+
+        <section class="analytics-section">
+            <h2>Simulation Analytics</h2>
+            <p>Visualize university station performance.</p>
+
+            <div class="simulation-card">
+                <h3>Students Served by Station</h3>
+                <div style="position: relative; height: 300px; width: 100%;">
+                    <canvas id="stationsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="simulation-card">
+                <h3>Average Waiting Time by Station</h3>
+                <div style="position: relative; height: 300px; width: 100%;">
+                    <canvas id="waitingChart"></canvas>
+                </div>
+            </div>
+
+            <div class="simulation-card">
+                <h3>Employee Utilization by Station</h3>
+                <div style="position: relative; height: 300px; width: 100%;">
+                    <canvas id="utilizationChart"></canvas>
+                </div>
+            </div>
+
+            <div class="simulation-card">
+                <h3>Station Performance Details</h3>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Station</th>
+                                <th>Employees</th>
+                                <th>Students Served</th>
+                                <th>Average Waiting</th>
+                                <th>Maximum Queue</th>
+                                <th>Employee Utilization</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="stationPerformanceBody">
+                            <tr>
+                                <td colspan="6">Run simulation to view station statistics.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="comparison-section">
+            <h2>Staffing Improvement Experiment</h2>
+            <p>Compare station performance before and after changing employee numbers.</p>
+
+            <div class="simulation-card">
+                <h3>Experiment Controls</h3>
+
+                <button id="saveBaselineButton">
+                    Save Current Results as Baseline
+                </button>
+
+                <button id="compareResultsButton" disabled>
+                    Compare Before and After
+                </button>
+
+                <p id="baselineStatus">No baseline saved yet.</p>
+            </div>
+
+            <div class="simulation-card">
+                <h3>Before vs After Results</h3>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Before</th>
+                                <th>After</th>
+                                <th>Improvement</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="comparisonTableBody">
+                            <tr>
+                                <td colspan="4">
+                                    Save a baseline and run another simulation.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="recommendations-section">
+            <h2>Smart Recommendations</h2>
+            <p>Automatic analysis of university station performance.</p>
+
+            <div class="simulation-card">
+                <h3>Most Congested Station</h3>
+                <p id="busiestStation">No data available</p>
+            </div>
+
+            <div class="simulation-card">
+                <h3>System Recommendations</h3>
+                <ul id="recommendationsList">
+                    <li>Start the simulation to receive recommendations.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="report-section">
+            <h2>Simulation Report</h2>
+
+            <div class="simulation-card">
+                <p><strong>Simulation Status:</strong> <span id="reportStatus">Ready</span></p>
+                <p><strong>Total Students:</strong> <span id="reportTotal">0</span></p>
+                <p><strong>Completed Students:</strong> <span id="reportCompleted">0</span></p>
+                <p><strong>Completion Rate:</strong> <span id="completionRate">0%</span></p>
+                <p><strong>Average Waiting Time:</strong> <span id="reportWaiting">0.00</span> minutes</p>
+                <p><strong>Simulation Time:</strong> <span id="reportTime">0</span> minutes</p>
+
+                <button id="downloadReportButton">Download Report</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>SMART REG - University Registration Simulator</p>
+    </footer>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

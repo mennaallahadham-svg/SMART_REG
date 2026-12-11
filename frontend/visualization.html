@@ -1,0 +1,1287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMART REG | 3D Campus</title>
+
+<style>
+:root {
+    --bg: #0b1120;
+    --panel: rgba(18, 28, 47, .94);
+    --panel-light: rgba(25, 38, 61, .88);
+    --border: rgba(120, 153, 196, .22);
+    --primary: #3978f6;
+    --cyan: #32c5df;
+    --green: #28c995;
+    --orange: #f5ad4e;
+    --red: #f16c79;
+    --text: #edf3ff;
+    --muted: #9aabc4;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+}
+
+header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    min-height: 82px;
+    padding: 15px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    background: rgba(11, 17, 32, .88);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    z-index: 10;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--primary), var(--cyan));
+    color: white;
+    font-size: 20px;
+    font-weight: 900;
+    box-shadow: 0 5px 22px rgba(57, 120, 246, .3);
+}
+
+header h1 {
+    font-size: 19px;
+    letter-spacing: 1px;
+    color: var(--text);
+}
+
+header h1 span {
+    color: var(--cyan);
+}
+
+header p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+    letter-spacing: .8px;
+}
+
+.controls {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+button {
+    border: 1px solid transparent;
+    padding: 10px 17px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+#startPauseButton {
+    background: linear-gradient(135deg, #3978f6, #32a9df);
+    color: white;
+    box-shadow: 0 5px 18px rgba(57, 120, 246, .22);
+}
+
+#startPauseButton:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(57, 120, 246, .35);
+}
+
+#resetButton {
+    background: rgba(241, 108, 121, .12);
+    color: #ff9ba5;
+    border-color: rgba(241, 108, 121, .3);
+}
+
+#resetButton:hover:not(:disabled) {
+    background: rgba(241, 108, 121, .23);
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+#scene {
+    width: 100vw;
+    height: 100vh;
+    background: var(--bg);
+}
+
+#scene canvas {
+    display: block;
+}
+
+.panel {
+    position: absolute;
+    z-index: 5;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, .25);
+}
+
+#info {
+    left: 20px;
+    bottom: 20px;
+    width: 330px;
+    padding: 17px;
+    font-size: 12px;
+    line-height: 2;
+}
+
+.panel-heading {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    margin-bottom: 12px;
+}
+
+.panel-subtitle {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: -7px;
+    margin-bottom: 12px;
+}
+
+.info-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid rgba(120, 153, 196, .1);
+    padding: 3px 0;
+}
+
+.info-line span:first-child {
+    color: var(--muted);
+}
+
+.info-line strong {
+    color: var(--cyan);
+    text-align: right;
+}
+
+#connection {
+    color: var(--orange);
+}
+
+#status {
+    color: var(--green);
+}
+
+.route {
+    margin-top: 12px;
+    padding: 10px;
+    background: rgba(57, 120, 246, .1);
+    border: 1px solid rgba(57, 120, 246, .2);
+    border-radius: 9px;
+    color: #a9c9ff;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+#errorMessage {
+    color: var(--red);
+    margin-top: 8px;
+    font-size: 11px;
+}
+
+#stationStats {
+    right: 20px;
+    top: 105px;
+    width: 275px;
+    max-height: calc(100vh - 130px);
+    overflow-y: auto;
+    padding: 16px;
+}
+
+#stationStats::-webkit-scrollbar {
+    width: 5px;
+}
+
+#stationStats::-webkit-scrollbar-thumb {
+    background: #344968;
+    border-radius: 10px;
+}
+
+#stationCards {
+    display: grid;
+    gap: 9px;
+}
+
+.station-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 11px;
+    line-height: 1.9;
+}
+
+.station-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--cyan);
+}
+
+.station-card:nth-child(2)::before {
+    background: #a78bfa;
+}
+
+.station-card:nth-child(3)::before {
+    background: var(--orange);
+}
+
+.station-card:nth-child(4)::before {
+    background: var(--green);
+}
+
+.station-card h4 {
+    color: var(--text);
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.station-card span {
+    color: var(--cyan);
+    font-weight: 700;
+}
+
+.station-card .metric {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+}
+
+.station-card .metric span {
+    color: var(--text);
+}
+
+@media (max-width: 700px) {
+    header {
+        min-height: 75px;
+        padding: 10px 12px;
+    }
+
+    header h1 {
+        font-size: 14px;
+    }
+
+    header p {
+        font-size: 9px;
+    }
+
+    .brand-icon {
+        width: 35px;
+        height: 35px;
+    }
+
+    button {
+        padding: 8px 10px;
+        font-size: 10px;
+    }
+
+    #info {
+        left: 10px;
+        bottom: 10px;
+        width: min(270px, calc(100% - 20px));
+        padding: 11px;
+        font-size: 10px;
+    }
+
+    #stationStats {
+        right: 10px;
+        top: 90px;
+        width: 205px;
+        max-height: 40vh;
+        padding: 10px;
+    }
+
+    .panel-heading {
+        font-size: 10px;
+    }
+
+    .station-card {
+        padding: 8px;
+        font-size: 9px;
+    }
+}
+</style>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+}
+</script>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <div class="brand-icon">S</div>
+        <div>
+            <h1>SMART REG <span>| 3D CAMPUS</span></h1>
+            <p>UNIVERSITY REGISTRATION SIMULATOR</p>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="startPauseButton">Start Simulation</button>
+        <button id="resetButton">Reset</button>
+    </div>
+</header>
+
+<div id="info" class="panel">
+    <div class="panel-heading">CAMPUS SIMULATION</div>
+    <div class="panel-subtitle">Live simulation monitoring</div>
+
+    <div class="info-line">
+        <span>Connection</span>
+        <strong id="connection">Connecting...</strong>
+    </div>
+    <div class="info-line">
+        <span>Status</span>
+        <strong id="status">Loading...</strong>
+    </div>
+    <div class="info-line">
+        <span>Total Students</span>
+        <strong id="studentCount">0</strong>
+    </div>
+    <div class="info-line">
+        <span>Completed</span>
+        <strong id="completedCount">0</strong>
+    </div>
+    <div class="info-line">
+        <span>Visible 3D Students</span>
+        <strong id="visibleStudentCount">0</strong>
+    </div>
+    <div class="info-line">
+        <span>Simulation Time</span>
+        <strong id="simulationTime">0</strong>
+    </div>
+
+    <div class="route">
+        <strong>STUDENT JOURNEY</strong><br>
+        Reception → Registration → Payment → Confirmation
+    </div>
+
+    <div id="errorMessage"></div>
+</div>
+
+<div id="stationStats" class="panel">
+    <div class="panel-heading">LIVE STATION STATISTICS</div>
+    <div class="panel-subtitle">Real-time employee and queue data</div>
+    <div id="stationCards">Loading station data...</div>
+</div>
+
+<div id="scene"></div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+// =====================================
+// API CONNECTION
+// =====================================
+
+const API_URL = "";
+
+let currentSimulationStatus = "Ready";
+let apiConnected = false;
+
+const connectionElement = document.getElementById("connection");
+const statusElement = document.getElementById("status");
+const studentCountElement = document.getElementById("studentCount");
+const completedCountElement = document.getElementById("completedCount");
+const visibleStudentCountElement = document.getElementById("visibleStudentCount");
+const simulationTimeElement = document.getElementById("simulationTime");
+const errorMessageElement = document.getElementById("errorMessage");
+const startPauseButton = document.getElementById("startPauseButton");
+const resetButton = document.getElementById("resetButton");
+const stationCardsElement = document.getElementById("stationCards");
+
+// =====================================
+// THREE.JS CAMPUS SCENE
+// =====================================
+
+const container = document.getElementById("scene");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1425);
+scene.fog = new THREE.Fog(0x0b1425, 55, 115);
+
+const camera = new THREE.PerspectiveCamera(
+    55,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    200
+);
+
+camera.position.set(24, 25, 30);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI / 2.05;
+controls.minDistance = 12;
+controls.maxDistance = 75;
+
+// =====================================
+// LIGHTING
+// =====================================
+
+scene.add(new THREE.HemisphereLight(0x9dbbff, 0x18233a, 1.4));
+
+const ambient = new THREE.AmbientLight(0x91a9d5, 0.65);
+scene.add(ambient);
+
+const sun = new THREE.DirectionalLight(0xdceaff, 2.1);
+sun.position.set(15, 35, 18);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+scene.add(sun);
+
+const campusGlow = new THREE.PointLight(0x3978f6, 18, 55);
+campusGlow.position.set(0, 10, 0);
+scene.add(campusGlow);
+
+// =====================================
+// MATERIALS
+// =====================================
+
+const materials = {
+    ground: new THREE.MeshStandardMaterial({
+        color: 0x172b32,
+        roughness: 0.95
+    }),
+    road: new THREE.MeshStandardMaterial({
+        color: 0x29364b,
+        roughness: 0.85
+    }),
+    building1: new THREE.MeshStandardMaterial({
+        color: 0x246caa,
+        metalness: 0.22,
+        roughness: 0.5
+    }),
+    building2: new THREE.MeshStandardMaterial({
+        color: 0x55449a,
+        metalness: 0.22,
+        roughness: 0.5
+    }),
+    building3: new THREE.MeshStandardMaterial({
+        color: 0x9a622b,
+        metalness: 0.2,
+        roughness: 0.5
+    }),
+    building4: new THREE.MeshStandardMaterial({
+        color: 0x18785e,
+        metalness: 0.2,
+        roughness: 0.5
+    }),
+    roof: new THREE.MeshStandardMaterial({
+        color: 0x293c58,
+        metalness: 0.3,
+        roughness: 0.45
+    }),
+    window: new THREE.MeshStandardMaterial({
+        color: 0x8de8ff,
+        emissive: 0x174a65,
+        emissiveIntensity: 1.1,
+        metalness: 0.25,
+        roughness: 0.2
+    })
+};
+
+// =====================================
+// GROUND
+// =====================================
+
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(90, 75),
+    materials.ground
+);
+
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.1;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Campus grid
+const grid = new THREE.GridHelper(90, 45, 0x31516b, 0x20394d);
+grid.position.y = 0.015;
+scene.add(grid);
+
+// =====================================
+// CAMPUS ROADS
+// =====================================
+
+function createRoad(x, z, width, length) {
+    const road = new THREE.Mesh(
+        new THREE.PlaneGeometry(width, length),
+        materials.road
+    );
+
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(x, 0.025, z);
+    road.receiveShadow = true;
+    scene.add(road);
+}
+
+createRoad(0, 0, 5, 58);
+createRoad(0, 0, 55, 4);
+
+// Road markings
+function createRoadLine(x, z, width, length) {
+    const line = new THREE.Mesh(
+        new THREE.PlaneGeometry(width, length),
+        new THREE.MeshBasicMaterial({ color: 0x8ba5c3 })
+    );
+    line.rotation.x = -Math.PI / 2;
+    line.position.set(x, 0.045, z);
+    scene.add(line);
+}
+
+for (let z = -27; z <= 27; z += 5) {
+    createRoadLine(0, z, 0.12, 2.1);
+}
+
+for (let x = -25; x <= 25; x += 5) {
+    createRoadLine(x, 0, 2.1, 0.12);
+}
+
+// =====================================
+// TREES
+// =====================================
+
+function createTree(x, z) {
+    const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.25, 1.5, 8),
+        new THREE.MeshStandardMaterial({ color: 0x795438 })
+    );
+
+    trunk.position.set(x, 0.75, z);
+    trunk.castShadow = true;
+    scene.add(trunk);
+
+    const leaves = new THREE.Mesh(
+        new THREE.SphereGeometry(0.9, 12, 12),
+        new THREE.MeshStandardMaterial({
+            color: 0x19765a,
+            roughness: 0.8
+        })
+    );
+
+    leaves.position.set(x, 2, z);
+    leaves.castShadow = true;
+    scene.add(leaves);
+
+    const light = new THREE.PointLight(0x28c995, 0.8, 5);
+    light.position.set(x, 2, z);
+    scene.add(light);
+}
+
+for (let i = -4; i <= 4; i++) {
+    createTree(-23, i * 6);
+    createTree(23, i * 6);
+}
+
+// =====================================
+// LABELS
+// =====================================
+
+function createLabel(text, color = "#ffffff") {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 128;
+
+    const context = canvas.getContext("2d");
+    context.fillStyle = "rgba(11, 20, 37, 0.94)";
+    context.fillRect(0, 0, 512, 128);
+
+    context.strokeStyle = "rgba(80, 160, 220, 0.75)";
+    context.lineWidth = 5;
+    context.strokeRect(3, 3, 506, 122);
+
+    context.font = "bold 38px Arial";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillStyle = color;
+    context.fillText(text, 256, 64);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+
+    const sprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+            map: texture,
+            transparent: true,
+            depthWrite: false
+        })
+    );
+
+    sprite.scale.set(8, 2, 1);
+    return sprite;
+}
+
+// =====================================
+// CAMPUS STATIONS
+// =====================================
+
+const campusStations = [
+    {
+        name: "Reception",
+        label: "Reception Office",
+        x: -12,
+        z: -19,
+        color: materials.building1,
+        labelColor: "#6ed8ff"
+    },
+    {
+        name: "Registration",
+        label: "Registration Office",
+        x: 12,
+        z: -7,
+        color: materials.building2,
+        labelColor: "#c9b6ff"
+    },
+    {
+        name: "Payment",
+        label: "Payment Office",
+        x: -12,
+        z: 7,
+        color: materials.building3,
+        labelColor: "#ffd18a"
+    },
+    {
+        name: "Confirmation",
+        label: "Confirmation Office",
+        x: 12,
+        z: 21,
+        color: materials.building4,
+        labelColor: "#7df0c2"
+    }
+];
+
+const stationPositions = {};
+
+campusStations.forEach((station) => {
+    stationPositions[station.name] = new THREE.Vector3(
+        station.x,
+        0,
+        station.z
+    );
+
+    const building = new THREE.Group();
+
+    const base = new THREE.Mesh(
+        new THREE.BoxGeometry(11, 5, 9),
+        station.color
+    );
+
+    base.position.y = 2.5;
+    base.castShadow = true;
+    base.receiveShadow = true;
+    building.add(base);
+
+    const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(11.5, 0.5, 9.5),
+        materials.roof
+    );
+
+    roof.position.y = 5.25;
+    roof.castShadow = true;
+    building.add(roof);
+
+    for (let i = -1; i <= 1; i++) {
+        const windowMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(1.6, 1.6, 0.15),
+            materials.window
+        );
+
+        windowMesh.position.set(i * 3, 3, 4.58);
+        building.add(windowMesh);
+    }
+
+    const door = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 2.6, 0.2),
+        new THREE.MeshStandardMaterial({
+            color: 0x17263a,
+            metalness: 0.35
+        })
+    );
+
+    door.position.set(0, 1.3, 4.65);
+    building.add(door);
+
+    // Entrance light
+    const entranceLight = new THREE.PointLight(
+        station.labelColor === "#6ed8ff" ? 0x32c5df :
+        station.labelColor === "#c9b6ff" ? 0xa78bfa :
+        station.labelColor === "#ffd18a" ? 0xf5ad4e : 0x28c995,
+        3,
+        13
+    );
+
+    entranceLight.position.set(station.x, 4, station.z + 5);
+    scene.add(entranceLight);
+
+    building.position.set(station.x, 0, station.z);
+    scene.add(building);
+
+    const label = createLabel(station.label, station.labelColor);
+    label.position.set(station.x, 7, station.z);
+    scene.add(label);
+});
+
+// =====================================
+// CAMPUS SIGN
+// =====================================
+
+const campusLabel = createLabel("SMART REG UNIVERSITY", "#ffffff");
+campusLabel.scale.set(12, 3, 1);
+campusLabel.position.set(0, 6, 0);
+scene.add(campusLabel);
+
+// =====================================
+// REAL STUDENT MODELS
+// =====================================
+
+const studentModels = new Map();
+
+const studentColors = [
+    0xff5252, 0xffc857, 0x54a0ff, 0xffffff,
+    0xe056fd, 0x2ed573, 0xff793f, 0x70a1ff,
+    0xff6b81, 0x48dbfb
+];
+
+const stationOrder = [
+    "Reception",
+    "Registration",
+    "Payment",
+    "Confirmation"
+];
+
+const entrancePosition = new THREE.Vector3(0, 0, -29);
+
+// =====================================
+// CREATE ONE STUDENT MODEL
+// =====================================
+
+function createStudentModel(studentId) {
+    const student = new THREE.Group();
+
+    const color = studentColors[
+        Math.abs(Number(studentId) || 0) % studentColors.length
+    ];
+
+    const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.35, 0.45, 1.1, 12),
+        new THREE.MeshStandardMaterial({ color })
+    );
+
+    body.position.y = 0.8;
+    body.castShadow = true;
+    student.add(body);
+
+    const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 16, 16),
+        new THREE.MeshStandardMaterial({ color: 0xffd1a4 })
+    );
+
+    head.position.y = 1.55;
+    student.add(head);
+
+    const backpack = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, 0.7, 0.25),
+        new THREE.MeshStandardMaterial({ color: 0x34495e })
+    );
+
+    backpack.position.set(0, 0.85, -0.38);
+    student.add(backpack);
+
+    const idLabel = createLabel(`Student ${studentId}`, "#ffffff");
+    idLabel.scale.set(3.5, 0.9, 1);
+    idLabel.position.set(0, 2.5, 0);
+    student.add(idLabel);
+
+    student.position.copy(entrancePosition);
+    scene.add(student);
+
+    return {
+        object: student,
+        studentId: studentId,
+        station: "University Entrance",
+        status: "Arriving",
+        waitingTime: 0
+    };
+}
+
+// =====================================
+// REMOVE ALL STUDENT MODELS
+// =====================================
+
+function resetStudentModels() {
+    for (const student of studentModels.values()) {
+        scene.remove(student.object);
+
+        student.object.traverse((child) => {
+            if (child.geometry) child.geometry.dispose();
+
+            if (child.material) {
+                if (Array.isArray(child.material)) {
+                    child.material.forEach(material => material.dispose());
+                } else {
+                    child.material.dispose();
+                }
+            }
+        });
+    }
+
+    studentModels.clear();
+    visibleStudentCountElement.textContent = "0";
+}
+
+// =====================================
+// GET POSITION FOR A STUDENT
+// =====================================
+
+function getStudentPosition(studentData, index, totalAtStation) {
+    const stationName = studentData.station;
+    const status = studentData.status;
+
+    if (
+        !stationPositions[stationName] ||
+        stationName === "University Entrance"
+    ) {
+        const position = entrancePosition.clone();
+
+        position.x += (index % 5) * 1.2 - 2.4;
+        position.z += Math.floor(index / 5) * 1.2;
+
+        return position;
+    }
+
+    const stationIndex = stationOrder.indexOf(stationName);
+    const stationPosition = stationPositions[stationName];
+
+    if (studentData.completed || status === "Completed") {
+        const position = stationPositions.Confirmation.clone();
+
+        position.x += 7 + (index % 4) * 0.9;
+        position.z += Math.floor(index / 4) * 0.9;
+
+        return position;
+    }
+
+    if (status === "Moving" && stationIndex >= 0) {
+        if (stationIndex < stationOrder.length - 1) {
+            const nextPosition = stationPositions[
+                stationOrder[stationIndex + 1]
+            ];
+
+            return new THREE.Vector3().lerpVectors(
+                stationPosition,
+                nextPosition,
+                0.5
+            );
+        }
+    }
+
+    const position = stationPosition.clone();
+
+    if (status === "Being Served") {
+        position.z += 5.8;
+        position.x += 1.8;
+    } else {
+        const queueColumn = index % 4;
+        const queueRow = Math.floor(index / 4);
+
+        position.z += 7 + queueRow * 1.1;
+        position.x += queueColumn * 1.1 - 1.7;
+    }
+
+    return position;
+}
+
+// =====================================
+// UPDATE REAL STUDENT MODELS
+// =====================================
+
+function updateStudentModels(studentsData) {
+    if (!Array.isArray(studentsData)) {
+        return;
+    }
+
+    const receivedIds = new Set();
+    const stationCounters = {};
+
+    studentsData.forEach((studentData) => {
+        const id = String(studentData.student_id);
+        const station = studentData.station || "University Entrance";
+
+        if (!stationCounters[station]) {
+            stationCounters[station] = 0;
+        }
+
+        const stationIndex = stationCounters[station];
+        stationCounters[station]++;
+
+        receivedIds.add(id);
+
+        if (!studentModels.has(id)) {
+            studentModels.set(id, createStudentModel(id));
+        }
+
+        const model = studentModels.get(id);
+
+        model.station = station;
+        model.status = studentData.status || "Arriving";
+        model.waitingTime = studentData.waiting_time ?? 0;
+
+        const targetPosition = getStudentPosition(
+            studentData,
+            stationIndex,
+            stationCounters[station]
+        );
+
+        model.object.position.lerp(targetPosition, 0.45);
+
+        if (studentData.completed || studentData.status === "Completed") {
+            model.object.children[0].material.color.set(0x28c995);
+        }
+
+        const stationIndexInRoute = stationOrder.indexOf(station);
+
+        if (
+            stationIndexInRoute >= 0 &&
+            stationIndexInRoute < stationOrder.length - 1 &&
+            studentData.status === "Moving"
+        ) {
+            const nextPosition = stationPositions[
+                stationOrder[stationIndexInRoute + 1]
+            ];
+
+            const direction = new THREE.Vector3().subVectors(
+                nextPosition,
+                stationPositions[station]
+            );
+
+            model.object.rotation.y = Math.atan2(
+                direction.x,
+                direction.z
+            );
+        }
+
+        if (
+            studentData.status === "Moving" ||
+            studentData.status === "Arriving"
+        ) {
+            model.object.position.y =
+                Math.abs(Math.sin(performance.now() * 0.006 + Number(id))) * 0.08;
+        } else {
+            model.object.position.y = 0;
+        }
+    });
+
+    for (const [id, model] of studentModels.entries()) {
+        if (!receivedIds.has(id)) {
+            scene.remove(model.object);
+            studentModels.delete(id);
+        }
+    }
+
+    visibleStudentCountElement.textContent = studentModels.size;
+}
+
+// =====================================
+// STATION STATISTICS
+// =====================================
+
+function renderStationStats(stations) {
+    if (!stations || Object.keys(stations).length === 0) {
+        stationCardsElement.innerHTML =
+            "<p>No station statistics available yet.</p>";
+        return;
+    }
+
+    const stationNames = [
+        "Reception",
+        "Registration",
+        "Payment",
+        "Confirmation"
+    ];
+
+    const stationLabels = {
+        Reception: "Reception Office",
+        Registration: "Registration Office",
+        Payment: "Payment Office",
+        Confirmation: "Confirmation Office"
+    };
+
+    stationCardsElement.innerHTML = stationNames.map((name) => {
+        const station = stations[name] || {};
+
+        const employees = station.employees ?? 0;
+        const served = station.students_served ?? 0;
+
+        const waiting = Number(
+            station.average_waiting_time ?? 0
+        ).toFixed(2);
+
+        const maxQueue = station.max_queue_length ?? 0;
+
+        return `
+            <div class="station-card">
+                <h4>${stationLabels[name]}</h4>
+                <div class="metric">Employees <span>${employees}</span></div>
+                <div class="metric">Students Served <span>${served}</span></div>
+                <div class="metric">Average Waiting <span>${waiting}</span></div>
+                <div class="metric">Maximum Queue <span>${maxQueue}</span></div>
+            </div>
+        `;
+    }).join("");
+}
+
+// =====================================
+// CONTROL BUTTON
+// =====================================
+
+function updateControlButton() {
+    if (!apiConnected) {
+        startPauseButton.textContent = "Server Offline";
+        startPauseButton.disabled = true;
+        resetButton.disabled = true;
+        return;
+    }
+
+    startPauseButton.disabled = false;
+    resetButton.disabled = false;
+
+    if (currentSimulationStatus === "Running") {
+        startPauseButton.textContent = "Pause Simulation";
+    } else if (currentSimulationStatus === "Paused") {
+        startPauseButton.textContent = "Resume Simulation";
+    } else {
+        startPauseButton.textContent = "Start Simulation";
+    }
+}
+
+// =====================================
+// GET SIMULATION STATUS
+// =====================================
+
+async function getSimulationStatus() {
+    try {
+        const response = await fetch(
+            `${API_URL}/simulation/status`
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not read simulation status.");
+        }
+
+        const data = await response.json();
+
+        apiConnected = true;
+        currentSimulationStatus = data.status || "Ready";
+
+        connectionElement.textContent = "Connected";
+        connectionElement.style.color = "#28c995";
+
+        statusElement.textContent = currentSimulationStatus;
+
+        studentCountElement.textContent =
+            data.total_students ?? 0;
+
+        completedCountElement.textContent =
+            data.completed_students ?? 0;
+
+        const simTime = Number(data.simulation_time ?? 0);
+        simulationTimeElement.textContent = simTime.toFixed(2);
+
+        renderStationStats(data.stations);
+        updateStudentModels(data.students);
+        updateControlButton();
+
+        errorMessageElement.textContent = "";
+
+        return data;
+
+    } catch (error) {
+        apiConnected = false;
+
+        connectionElement.textContent = "Disconnected";
+        connectionElement.style.color = "#f16c79";
+
+        statusElement.textContent = "API unavailable";
+
+        errorMessageElement.textContent =
+            "Make sure the SMART REG server is running.";
+
+        stationCardsElement.innerHTML =
+            "<p>Waiting for API connection...</p>";
+
+        updateControlButton();
+
+        return null;
+    }
+}
+
+// =====================================
+// SEND SIMULATION COMMAND
+// =====================================
+
+async function sendSimulationCommand(endpoint) {
+    try {
+        startPauseButton.disabled = true;
+        resetButton.disabled = true;
+
+        const response = await fetch(
+            `${API_URL}/simulation/${endpoint}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Command failed."
+            );
+        }
+
+        errorMessageElement.textContent = "";
+
+        if (endpoint === "reset") {
+            resetStudentModels();
+        }
+
+        await getSimulationStatus();
+
+    } catch (error) {
+        errorMessageElement.textContent = error.message;
+
+    } finally {
+        updateControlButton();
+    }
+}
+
+// =====================================
+// BUTTON EVENTS
+// =====================================
+
+startPauseButton.addEventListener("click", async () => {
+    if (!apiConnected) return;
+
+    if (currentSimulationStatus === "Running") {
+        await sendSimulationCommand("pause");
+    } else if (currentSimulationStatus === "Paused") {
+        await sendSimulationCommand("resume");
+    } else {
+        await sendSimulationCommand("start");
+    }
+});
+
+resetButton.addEventListener("click", async () => {
+    if (!apiConnected) return;
+
+    await sendSimulationCommand("reset");
+});
+
+// =====================================
+// START API POLLING
+// =====================================
+
+getSimulationStatus();
+
+setInterval(getSimulationStatus, 1000);
+
+// =====================================
+// ANIMATION
+// =====================================
+
+function animate() {
+    requestAnimationFrame(animate);
+
+    controls.update();
+    renderer.render(scene, camera);
+}
+
+animate();
+
+// =====================================
+// WINDOW RESIZING
+// =====================================
+
+window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+});
+</script>
+
+</body>
+</html>
